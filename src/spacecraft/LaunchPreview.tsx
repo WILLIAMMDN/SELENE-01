@@ -1,147 +1,152 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import GameWorld from '../scene/GameWorld'
 import { useBlueprint } from '../game/state/blueprintStore'
-import { LAUNCHERS, type LauncherId } from '../game/missionDesign'
-import { COMPLETE_ASSEMBLY, assemblyReady, type ModuleId } from '../spacecraft/assembly'
-import LaunchCinematicOverlay from './LaunchCinematicOverlay'
+import { COMPLETE_ASSEMBLY, assemblyReady } from './assembly'
+import {
+  sceneAfterComplete,
+  startingScene,
+  type CinemaScene,
+  type CinemaShot,
+} from './cinemaSequence'
 import './launchCinematic.css'
 import './launchPreview.css'
-import '../campaignPaper.css'
 
-type Preset = 'saved' | 'compact' | 'habitat'
-
-const COMPACT_ASSEMBLY: ModuleId[] = COMPLETE_ASSEMBLY.filter(
-  (id) => id !== 'habitat' && id !== 'antenna' && id !== 'oxygen',
-)
+const WorldFilm = lazy(() => import('./WorldFilm'))
+const shots: { id: CinemaShot; title: string; detail: string; duration: string }[] = [
+  {
+    id: 'launch-moon',
+    title: 'Despegue y llegada lunar',
+    detail: 'La secuencia completa: lanzamiento de ODYSSEY y llegada al escenario lunar.',
+    duration: '≈ 59 s',
+  },
+  {
+    id: 'launch',
+    title: 'Despegue',
+    detail: 'Ascenso cinematográfico desde el campus Artemisa.',
+    duration: '≈ 45 s',
+  },
+  {
+    id: 'moon',
+    title: 'Llegada a la Luna',
+    detail: 'Descenso del módulo L01 sobre el paisaje lunar.',
+    duration: '≈ 14 s',
+  },
+  {
+    id: 'mars',
+    title: 'Sobrevuelo de Marte',
+    detail: 'Travelling aéreo del escenario Ares.',
+    duration: '≈ 12 s',
+  },
+  {
+    id: 'earth',
+    title: 'Sobrevuelo de la Tierra',
+    detail: 'Travelling aéreo del campus Artemisa.',
+    duration: '≈ 12 s',
+  },
+]
 
 export default function LaunchPreview() {
   const blueprint = useBlueprint()
-  const [preset, setPreset] = useState<Preset>(() =>
-    assemblyReady(blueprint.parts) ? 'saved' : 'habitat',
+  const initial = new URLSearchParams(window.location.search)
+  const requested = shots.find((shot) => shot.id === initial.get('shot'))?.id
+  const [choice, setChoice] = useState<CinemaShot>(requested ?? 'launch-moon')
+  const [playing, setPlaying] = useState<CinemaScene>(
+    initial.get('autoplay') === '1' && requested ? startingScene(requested) : null,
   )
-  const [launcher, setLauncher] = useState<LauncherId>(blueprint.config.launcher)
-  const [playing, setPlaying] = useState(false)
   const [elapsed, setElapsed] = useState(0)
-
-  const parts = useMemo(
-    () =>
-      preset === 'saved'
-        ? blueprint.parts
-        : preset === 'compact'
-          ? COMPACT_ASSEMBLY
-          : COMPLETE_ASSEMBLY,
-    [preset, blueprint.parts],
-  )
-
+  const parts = assemblyReady(blueprint.parts) ? blueprint.parts : COMPLETE_ASSEMBLY
   const config = useMemo(
     () => ({
       ...blueprint.config,
-      launcher,
       habitat: parts.includes('habitat'),
       supports: parts.includes('supports'),
       solarUpgrade: parts.includes('solar'),
       commUpgrade: parts.includes('antenna'),
     }),
-    [blueprint.config, launcher, parts],
+    [blueprint.config, parts],
   )
-
-  const finish = useCallback(() => setPlaying(false), [])
-  const start = () => {
+  const finish = useCallback(() => {
     setElapsed(0)
-    setPlaying(true)
-  }
-
+    setPlaying((current) => sceneAfterComplete(current, choice))
+  }, [choice])
+  const stop = useCallback(() => setPlaying(null), [])
+  useEffect(() => {
+    document.body.classList.toggle('selene-film-active', playing !== null)
+    return () => document.body.classList.remove('selene-film-active')
+  }, [playing])
   useEffect(() => {
     if (!playing) return
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      event.preventDefault()
-      finish()
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        stop()
+      }
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [playing, finish])
-
+  }, [playing, stop])
+  const start = (shot: CinemaShot) => {
+    setChoice(shot)
+    setElapsed(0)
+    setPlaying(startingScene(shot))
+  }
   const returnToGame = () => {
     const url = new URL(window.location.href)
     url.searchParams.delete('preview')
+    url.searchParams.delete('shot')
+    url.searchParams.delete('autoplay')
     window.location.assign(url.toString())
   }
-
-  return (
-    <div className={`launch-preview app-shell ${playing ? 'cinematic-active' : ''}`}>
-      <div className="world-column launch-preview-world">
+  if (playing)
+    return playing === 'launch' ? (
+      <main className="launch-preview-film" aria-label="Cinemática de despegue">
         <GameWorld
           mode="launch"
           onInteract={() => undefined}
           parts={parts}
           config={config}
-          cinematic={playing}
+          cinematic
           cinematicElapsed={elapsed}
           onCinematicProgress={setElapsed}
           onCinematicComplete={finish}
         />
-        {playing && <LaunchCinematicOverlay seconds={elapsed} config={config} onSkip={finish} />}
+      </main>
+    ) : (
+      <Suspense
+        fallback={<main className="launch-preview-film" aria-label="Cargando cinemática" />}
+      >
+        <WorldFilm key={playing} world={playing} onComplete={finish} />
+      </Suspense>
+    )
+  return (
+    <main className="cinema-gallery">
+      <div className="cinema-gallery-inner">
+        <p className="cinema-eyebrow">SELENE—01 · CINEMÁTICAS</p>
+        <h1>Elige un plano.</h1>
+        <p className="cinema-intro">
+          Cada escena se reproduce a pantalla completa, sin interfaz. La galería no modifica tu
+          progreso.
+        </p>
+        <div className="cinema-grid">
+          {shots.map((shot, index) => (
+            <button key={shot.id} type="button" onClick={() => start(shot.id)}>
+              <span className="cinema-number">
+                {String(index + 1).padStart(2, '0')} / {shot.duration}
+              </span>
+              <strong>{shot.title}</strong>
+              <span>{shot.detail}</span>
+              <b aria-hidden="true">▶</b>
+            </button>
+          ))}
+        </div>
+        <p className="cinema-note">
+          La llegada lunar muestra el módulo L01 en una reconstrucción artística. ODYSSEY sigue
+          siendo un orbitador ficticio; el sobrevuelo marciano no representa un aterrizaje.
+        </p>
+        <button className="cinema-return" type="button" onClick={returnToGame}>
+          ← Volver al mundo
+        </button>
       </div>
-
-      {!playing && (
-        <aside className="launch-preview-panel" aria-label="Vista previa de lanzamiento">
-          <div className="launch-preview-heading">
-            <span className="launch-preview-kicker">SELENE—01 / VISOR DE CINEMÁTICAS</span>
-            <h1>El lanzamiento de ODYSSEY.</h1>
-            <p>
-              Reproduce la secuencia completa con tu ensamblaje guardado o compara dos
-              configuraciones de prueba. Esta vista no modifica tu misión.
-            </p>
-          </div>
-
-          <fieldset>
-            <legend>Configuración de la nave</legend>
-            <label className="launch-preview-field" htmlFor="launch-preview-preset">
-              Ensamblaje
-              <select
-                id="launch-preview-preset"
-                value={preset}
-                onChange={(event) => setPreset(event.target.value as Preset)}
-              >
-                <option value="saved">Mi nave guardada</option>
-                <option value="compact">Prototipo compacto</option>
-                <option value="habitat">Prototipo con hábitat</option>
-              </select>
-            </label>
-            <label className="launch-preview-field" htmlFor="launch-preview-launcher">
-              Vehículo de lanzamiento
-              <select
-                id="launch-preview-launcher"
-                value={launcher}
-                onChange={(event) => setLauncher(event.target.value as LauncherId)}
-              >
-                {LAUNCHERS.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="launch-preview-summary">
-              {parts.length} módulos · {parts.includes('habitat') ? 'Con hábitat' : 'Sin hábitat'}
-              {!assemblyReady(parts) && ' · Ensamblaje incompleto'}
-            </p>
-          </fieldset>
-
-          <button className="launch-preview-start" type="button" onClick={start}>
-            ▶ Reproducir cinemática
-          </button>
-          <button className="launch-preview-return" type="button" onClick={returnToGame}>
-            ← Volver al juego
-          </button>
-          <p className="launch-preview-footnote">
-            AURORA-S y ATLAS-T comparten temporalmente el mismo modelo de lanzamiento. Sus
-            diferencias de ascenso son ilustrativas, no simulaciones físicas. El acceso del
-            personaje a la cabina es una recreación; ODYSSEY es un orbitador no tripulado.
-          </p>
-        </aside>
-      )}
-    </div>
+    </main>
   )
 }

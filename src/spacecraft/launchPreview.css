@@ -1,121 +1,18 @@
-.launch-preview {
-  position: relative;
-  min-height: 100dvh;
-  max-width: none;
-  background: #a8b6ab;
-  overflow: hidden;
-}
-.launch-preview-world {
-  position: fixed;
-  inset: 0;
-  min-height: 0;
-}
-.launch-preview-world .world-frame {
-  min-height: 0;
-  height: 100dvh;
-}
-.launch-preview-world .world-overlay,
-.launch-preview-world .world-help {
-  display: none;
-}
-.launch-preview-panel {
-  position: absolute;
-  z-index: 4;
-  top: clamp(16px, 4vw, 48px);
-  left: clamp(16px, 4vw, 56px);
-  width: min(390px, calc(100% - 32px));
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-  color: #243d43;
-  background: #f7f7ed;
-  border: 2px solid #52656b;
-  border-radius: 2px;
-  box-shadow: 6px 7px 0 #52656b;
-  padding: clamp(18px, 3vw, 30px);
-}
-.launch-preview-heading h1 {
-  font: 400 clamp(30px, 2.5vw, 40px)/1.1 'Patrick Hand', cursive;
-  margin: 12px 0;
-  letter-spacing: 0;
-}
-.launch-preview-heading p,
-.launch-preview-footnote {
-  font-size: 12px;
-  line-height: 1.6;
-  color: #54696a;
-}
-.launch-preview-kicker {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .14em;
-  color: #477b79;
-}
-.launch-preview-panel fieldset {
-  margin: 23px 0 17px;
-  border: 0;
-  border-top: 1px solid #ccd5ca;
-  padding: 16px 0 0;
-}
-.launch-preview-panel legend {
-  padding: 0 7px 0 0;
-  color: #345b61;
-  font-size: 12px;
-  font-weight: 700;
-}
-.launch-preview-field {
-  display: grid;
-  gap: 8px;
-  margin: 13px 0;
-  color: #48676a;
-  font-size: 12px;
-  font-weight: 600;
-}
-.launch-preview-field select {
-  width: 100%;
-  padding: 10px 12px;
-  color: #28494d;
-  background: #fffef7;
-  border: 1.5px solid #52656b;
-  border-radius: 1px;
-}
-.launch-preview-summary {
-  color: #4e7871;
-  font-size: 11px;
-  margin-top: 14px;
-}
-.launch-preview-start,
-.launch-preview-return {
-  width: 100%;
-  padding: 13px 14px;
-  border-radius: 1px;
-  font: 20px 'Patrick Hand', cursive;
-  border: 1.5px solid #52656b;
-  box-shadow: 2px 3px 0 #708786;
-}
-.launch-preview-start {
-  background: #31595c;
-  color: #fffbed;
-}
-.launch-preview-start:hover { background: #214447; }
-.launch-preview-return {
-  color: #365e62;
-  background: transparent;
-  margin-top: 9px;
-}
-.launch-preview-return:hover { background: #e6eee6; }
-.launch-preview-footnote {
-  margin: 18px 0 0;
-  border-top: 1px solid #ccd5ca;
-  padding-top: 14px;
-  font-size: 10px;
-}
-@media (max-width: 700px) {
-  .launch-preview-world .world-frame { height: 100dvh; }
-  .launch-preview-panel {
-    top: auto;
-    left: 12px;
-    bottom: 12px;
-    width: min(420px, calc(100% - 24px));
-    max-height: min(64dvh, 480px);
-  }
-}
+.cinema-gallery{min-height:100dvh;background:#e9ebe0;color:#243d43;padding:clamp(28px,5vw,72px) 20px;font-family:'Trebuchet MS',sans-serif}
+.cinema-gallery-inner{max-width:1120px;margin:auto}
+.cinema-eyebrow{font-size:11px;letter-spacing:.2em;color:#477b79;font-weight:700}
+.cinema-gallery h1{font:400 clamp(44px,6vw,80px)/1.02 'Patrick Hand',cursive;margin:14px 0 12px}
+.cinema-intro{max-width:560px;font-size:15px;line-height:1.65;margin-bottom:34px}
+.cinema-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.cinema-grid button{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:200px;padding:23px;text-align:left;background:#f8f8ee;color:#243d43;border:1.5px solid #52656b;box-shadow:3px 4px 0 #52656b;cursor:pointer;transition:transform .2s,background .2s}
+.cinema-grid button:hover,.cinema-grid button:focus-visible{transform:translateY(-4px);background:#e2eee8}
+.cinema-number{font:11px monospace;color:#527a76;letter-spacing:.08em}
+.cinema-grid strong{font:400 29px/1.1 'Patrick Hand',cursive;margin:22px 0 10px}
+.cinema-grid button>span:nth-of-type(2){font-size:12px;line-height:1.55;max-width:31ch}
+.cinema-grid b{position:absolute;right:20px;bottom:17px;color:#477b79}
+.cinema-note{max-width:760px;margin:29px 0 22px;font-size:11px;line-height:1.6;color:#54706f}
+.cinema-return{font:20px 'Patrick Hand',cursive;color:#31595c;background:none;border:0;padding:8px 0;cursor:pointer}
+.launch-preview-film{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:#11151f;z-index:200}
+.launch-preview-film .world-frame{width:100%;height:100dvh;min-height:0}
+.launch-preview-film canvas{display:block}
+@media(max-width:600px){.cinema-grid{grid-template-columns:1fr}.cinema-grid button{min-height:150px}.cinema-grid strong{margin:15px 0 7px}}

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import GameWorld from './scene/GameWorld'
 import TarsCampaignAssistant from './robot/TarsCampaignAssistant'
 import { useMissionController, type CampaignProps } from './game/hooks/useMissionController'
@@ -9,13 +9,14 @@ import './designPaper.css'
 import BriefingPanel from './ui/campaign/BriefingPanel'
 import DesignPanel from './ui/campaign/DesignPanel'
 import LaunchPanel from './ui/campaign/LaunchPanel'
-import LaunchCinematicOverlay from './spacecraft/LaunchCinematicOverlay'
 import './spacecraft/launchCinematic.css'
 import OperationsPanel from './ui/campaign/OperationsPanel'
 import ReportPanel from './ui/campaign/ReportPanel'
 import EngineeringPanel from './ui/campaign/EngineeringPanel'
+const WorldFilm = lazy(() => import('./spacecraft/WorldFilm'))
 
 export default function App(props: CampaignProps) {
+  const [arriving, setArriving] = useState(false)
   const controller = useMissionController(props)
   const {
     stage,
@@ -35,20 +36,31 @@ export default function App(props: CampaignProps) {
     exploded,
     notification,
   } = controller
+  const finishWithArrival = () => {
+    finishLaunch()
+    setArriving(true)
+  }
   useEffect(() => {
-    if (!launching) return
+    if (!launching && !arriving) return
     const handleSkip = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       event.preventDefault()
-      finishLaunch()
+      if (arriving) setArriving(false)
+      else finishWithArrival()
     }
     window.addEventListener('keydown', handleSkip)
     return () => window.removeEventListener('keydown', handleSkip)
-  }, [launching, finishLaunch])
+  }, [launching, arriving, finishLaunch])
   useEffect(() => {
-    document.body.classList.toggle('selene-film-active', launching)
+    document.body.classList.toggle('selene-film-active', launching || arriving)
     return () => document.body.classList.remove('selene-film-active')
-  }, [launching])
+  }, [launching, arriving])
+  if (arriving)
+    return (
+      <Suspense fallback={<main className="world-film" aria-label="Cargando llegada lunar" />}>
+        <WorldFilm world="moon" onComplete={() => setArriving(false)} />
+      </Suspense>
+    )
   return (
     <div className={`app-shell stage-${stage}${launching ? ' cinematic-active' : ''}`}>
       <header className="topbar">
@@ -109,11 +121,8 @@ export default function App(props: CampaignProps) {
             cinematic={launching}
             cinematicElapsed={launchElapsed}
             onCinematicProgress={setLaunchElapsed}
-            onCinematicComplete={finishLaunch}
+            onCinematicComplete={finishWithArrival}
           />
-          {launching && (
-            <LaunchCinematicOverlay seconds={launchElapsed} config={config} onSkip={finishLaunch} />
-          )}
           <div className="exploration-story">
             <strong>El encargo</strong>
             <span>

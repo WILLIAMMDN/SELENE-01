@@ -1,0 +1,1 @@
+.world-film{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:#11151f;z-index:200}.world-film canvas{display:block}.world-film:not(.is-ready) canvas{opacity:0}.world-film .rober-controls{display:none!important}.world-film .world-recovery{position:absolute;inset:0;display:grid;place-items:center;background:#11151f}

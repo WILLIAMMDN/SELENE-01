@@ -6,7 +6,8 @@ import { LUNAR_LANDER } from '../../world/lunar/lunarNavigation'
 import WardrobePanel from './WardrobePanel'
 import SkyPanel from './SkyPanel'
 import { OBSERVATORY_ACTIONS } from '../../world/observatoryLayout'
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
+import type { TechniqueId } from '../../graphics/techniques'
 import { LANDER_ACTIONS } from '../../spacecraft/OdysseyLander'
 import MissionStation from '../../world/MissionStation'
 import TarsAssistant from '../../robot/TarsAssistant'
@@ -23,6 +24,8 @@ import { OBJECTIVE_NAMES, type Panel } from './worldUiTypes'
 import LunarInventory from './LunarInventory'
 import LunarMissionJournal from './LunarMissionJournal'
 import MarsFieldJournal from './MarsFieldJournal'
+
+const GraphicsAtlas = lazy(() => import('../../graphics/GraphicsAtlas'))
 
 type Props = {
   panel: Exclude<Panel, null>
@@ -46,6 +49,8 @@ type Props = {
   onCampaign: (id: SectorId) => void
   onConversation: (conversation: Conversation) => void
   onTravelPoint: (point: [number, number]) => void
+  graphicsTechnique: TechniqueId | null
+  onGraphics: (id?: TechniqueId) => void
 }
 export default function WorldNotebook({
   panel,
@@ -69,6 +74,8 @@ export default function WorldNotebook({
   onCampaign,
   onConversation,
   onTravelPoint,
+  graphicsTechnique,
+  onGraphics,
 }: Props) {
   const blueprint = useBlueprint()
   const mission = useCampusMission(),
@@ -82,6 +89,25 @@ export default function WorldNotebook({
     SECTORS = world.sectors
   const active = SECTORS.find((s) => s.id === panel),
     objectiveNames = OBJECTIVE_NAMES
+  const contextualTechnique: TechniqueId | null = !active
+    ? null
+    : world.id === 'earth'
+      ? active.id === 'hangar'
+        ? 'transform'
+        : active.id === 'observatory'
+          ? 'camera'
+          : active.id === 'launch'
+            ? 'cinematic'
+            : null
+      : world.id === 'moon'
+        ? active.id === 'control'
+          ? 'light'
+          : active.id === 'hangar'
+            ? 'collision'
+            : null
+        : active.id === 'observatory'
+          ? 'terrain'
+          : null
   const dialog = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const previous = document.activeElement as HTMLElement
@@ -121,6 +147,18 @@ export default function WorldNotebook({
         <button className="dialog-close" aria-label="Cerrar" onClick={() => onClose()}>
           ×
         </button>
+        {panel === 'graphics' && (
+          <Suspense fallback={<p role="status">Preparando atlas…</p>}>
+            <GraphicsAtlas
+              initialId={graphicsTechnique}
+              reduced={reduced}
+              lightQuality={quality === 'light'}
+              onWorld={onWorld}
+              onVisit={onVisit}
+              currentWorld={world.id}
+            />
+          </Suspense>
+        )}
         {panel === 'tools' && !offworld && <ToolsPanel onClose={onClose} />}
         {panel === 'wardrobe' && (
           <WardrobePanel
@@ -206,9 +244,17 @@ export default function WorldNotebook({
                   window.dispatchEvent(new CustomEvent('selene-launch-cinematic'))
                 }}
               >
-                Ver cinemática de lanzamiento (vista previa)
+                Cinemáticas: despegue y destinos
               </button>
               <button onClick={() => onPanel('journal')}>Bitácora de misión</button>
+              <button onClick={() => onGraphics()}>Atlas de gráficos 3D</button>
+              <button
+                onClick={() => {
+                  window.location.href = '?graphics=1'
+                }}
+              >
+                Recorrido académico directo
+              </button>
               <button onClick={() => onPanel('map')}>Mapa de {world.place}</button>
               <button onClick={() => onMode('map')}>Vista aérea</button>
               <button onClick={() => onMode('tour')}>Recorrido del campus</button>
@@ -323,6 +369,11 @@ export default function WorldNotebook({
               </details>
             </>
           ))}
+        {panel === 'journal' && (
+          <button className="secondary-world" onClick={() => onGraphics()}>
+            Abrir atlas de gráficos 3D →
+          </button>
+        )}
         {panel === 'tars' && <TarsAssistant position={position} onVisit={onVisit} />}
         {panel === 'map' && (
           <>
@@ -566,6 +617,11 @@ export default function WorldNotebook({
           <>
             <span className="paper-kicker">ESTACIÓN {active.number}</span>
             <h2 id="dialog-title">{active.short}</h2>
+            {contextualTechnique && (
+              <button className="secondary-world" onClick={() => onGraphics(contextualTechnique)}>
+                Descubre cómo se dibuja este lugar →
+              </button>
+            )}
             {position.nearby !== active.id && (
               <button className="secondary-world" onClick={() => onVisit(active.id)}>
                 Ir a la entrada →
