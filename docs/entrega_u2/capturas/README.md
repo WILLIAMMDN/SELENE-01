@@ -19,5 +19,6 @@ Todas las imágenes se obtuvieron del servidor local Vite en Chromium el 2026-12
 | `cinematica-moon.png` | Llegada lunar original a pantalla completa |
 | `cinematica-mars.png` | Sobrevuelo de Ares sin HUD |
 | `cinematica-earth.png` | Sobrevuelo terrestre sin HUD |
+| `continuar-luna.png` | Mundo jugable junto al L01 después de omitir la llegada lunar |
 
 Las capturas de mundo se tomaron después de la selección de personaje y de que desapareciera la pantalla de carga. No implican que se haya verificado cada misión o estación.

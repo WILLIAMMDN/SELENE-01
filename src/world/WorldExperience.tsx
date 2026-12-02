@@ -53,10 +53,12 @@ function WorldExperience({
   onWorld,
   landing,
   onLandingComplete,
+  initialSector,
 }: {
   onWorld: (id: WorldId, withLanding?: boolean) => void
   landing: boolean
   onLandingComplete: () => void
+  initialSector?: SectorId
 }) {
   useCampusMission()
   const world = useWorld(),
@@ -141,7 +143,7 @@ function WorldExperience({
   const [position, setPosition] = useState<PositionReport>({ x: 0, z: 37, nearby: null, fps: 0 }),
     [travel, setTravel] = useState<Travel>(() => {
       const requested = new URLSearchParams(window.location.search).get('graphicsVisit')
-      const station = SECTORS.find(({ id }) => id === requested)
+      const station = SECTORS.find(({ id }) => id === (initialSector ?? requested))
       return { id: station?.id ?? 'start', serial: 0 }
     })
   useEffect(() => {
@@ -952,7 +954,13 @@ function WorldExperience({
   )
 }
 
-export default function Worlds({ arrivalOnMount = false }: { arrivalOnMount?: boolean } = {}) {
+export default function Worlds({
+  arrivalOnMount = false,
+  initialSector,
+}: {
+  arrivalOnMount?: boolean
+  initialSector?: SectorId
+} = {}) {
   const [id, setId] = useState<WorldId>(
     () =>
       (['earth', 'mars', 'moon'].includes(
@@ -962,8 +970,10 @@ export default function Worlds({ arrivalOnMount = false }: { arrivalOnMount?: bo
         : 'earth') as WorldId,
   )
   const [landing, setLanding] = useState(arrivalOnMount && id === 'moon')
+  const [spawnSector, setSpawnSector] = useState(initialSector)
   const finishLanding = useCallback(() => setLanding(false), [])
   const change = (next: WorldId, withLanding = false) => {
+    setSpawnSector(undefined)
     setLanding(next === 'moon' && withLanding)
     setId(next)
     window.history.replaceState(null, '', worldLocation(window.location.href, next))
@@ -975,6 +985,7 @@ export default function Worlds({ arrivalOnMount = false }: { arrivalOnMount?: bo
         onWorld={change}
         landing={landing}
         onLandingComplete={finishLanding}
+        initialSector={spawnSector}
       />
     </WorldContext.Provider>
   )

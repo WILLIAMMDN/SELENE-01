@@ -5,11 +5,11 @@
 | Medida | Antes | Después de la ampliación |
 |---|---:|---:|
 | Compilación | correcta | correcta |
-| Chunk JS principal, minificado | 2 876,69 kB | 1 166,72 kB |
+| Chunk JS principal, minificado | 2 876,69 kB | 1 166,86 kB |
 | Chunk del atlas | inexistente | 16,81 kB |
 | Chunk del visor 3D | inexistente | 9,84 kB |
 | Chunk de experimentos 2D | inexistente | 5,75 kB |
-| Chunk de galería de cinemáticas | inexistente | 4,03 kB |
+| Chunk de galería de cinemáticas | inexistente | 4,64 kB |
 | Chunk del reproductor de destinos | inexistente | 0,81 kB |
 
 Vite reorganizó módulos compartidos en otros chunks (`SkeletonUtils`, `LaunchCloudLayers`, `language`), por lo que la reducción del chunk principal **no** significa una reducción equivalente del total descargado. Los laboratorios solo se importan al abrir la ficha. El mundo pasa a render bajo demanda mientras se ve el atlas, y el visor aislado solo renderiza continuamente durante un clip reproducido. La modalidad de calidad ligera fija DPR 1 y evita el mapa de sombras del visor.

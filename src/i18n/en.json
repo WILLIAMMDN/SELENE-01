@@ -2948,5 +2948,7 @@
   "Cinemáticas: despegue y destinos": "Cinematics: launch and destinations",
   "Cinemática de despegue": "Launch cinematic",
   "Cargando cinemática": "Loading cinematic",
-  "Cargando llegada lunar": "Loading lunar arrival"
+  "Cargando llegada lunar": "Loading lunar arrival",
+  "Cada escena se reproduce a pantalla completa, sin interfaz. Al terminar, continúas explorando el destino. Tu progreso se conserva.": "Every scene plays full screen, without an interface. When it ends, you continue exploring the destination. Your progress is preserved.",
+  "Cargando mundo": "Loading world"
 }

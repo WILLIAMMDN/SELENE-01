@@ -10,3 +10,7 @@ export function startingScene(shot: CinemaShot): CinemaScene {
 export function sceneAfterComplete(current: CinemaScene, selected: CinemaShot): CinemaScene {
   return current === 'launch' && selected === 'launch-moon' ? 'moon' : null
 }
+
+export function destinationForShot(shot: CinemaShot): WorldId {
+  return shot === 'launch' || shot === 'launch-moon' ? 'moon' : shot
+}
