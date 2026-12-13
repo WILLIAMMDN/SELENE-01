@@ -167,16 +167,26 @@ function ObjectModel({
   }, [root, representation, skeletonHelper, showSkeleton, invalidate])
   useEffect(() => {
     mixer.stopAllAction()
-    if (mode !== 'animation' || !playing || reduced) return
+    if (mode !== 'animation') return
     const selected = animations.find((a) => a.name === clip)
     if (!selected) return
     const action = mixer.clipAction(selected)
-    action.play()
+    action.reset().play()
+    action.paused = !playing || reduced
+    mixer.update(0)
+    invalidate()
     return () => {
       action.stop()
       mixer.uncacheAction(selected, root)
     }
-  }, [mixer, animations, clip, playing, reduced, mode, root])
+  }, [mixer, animations, clip, mode, root, invalidate])
+  useEffect(() => {
+    if (mode !== 'animation') return
+    const selected = animations.find((a) => a.name === clip)
+    const action = selected ? mixer.existingAction(selected, root) : null
+    if (action) action.paused = !playing || reduced
+    invalidate()
+  }, [mixer, animations, clip, playing, reduced, mode, root, invalidate])
   useFrame((_, delta) => {
     if (playing && !reduced && mode === 'animation') mixer.update(Math.min(delta, 0.05))
   })

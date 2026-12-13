@@ -296,7 +296,10 @@ export default function PlayerRig({
             lunarJump.current.timer = LUNAR_TAKEOFF_TIME
           }
         } else if (e.code === 'KeyE' && !e.repeat) {
-          if (Math.hypot(location.current.x + 14, location.current.z - 36) < 4.8) {
+          if (
+            world.id === 'earth' &&
+            Math.hypot(location.current.x + 14, location.current.z - 36) < 4.8
+          ) {
             window.dispatchEvent(new CustomEvent('selene-authors-panel'))
           } else {
             const station = stationFor(location.current.x, location.current.z)

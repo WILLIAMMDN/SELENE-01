@@ -724,6 +724,8 @@ function WorldExperience({
         )}
       {launchPhase === 'idle' &&
         mode === 'walk' &&
+        !offworld &&
+        !nearby &&
         !position.vehicle &&
         !panel &&
         !conversation &&
@@ -799,17 +801,6 @@ function WorldExperience({
             </button>
           </div>
         ))}
-      {launchPhase === 'idle' &&
-        mode === 'walk' &&
-        !nearby &&
-        !position.vehicle &&
-        !panel &&
-        !conversation &&
-        Math.hypot(position.x - -14, position.z - 36) < 4.8 && (
-          <button className="station-prompt" onClick={() => setPanel('authors')}>
-            <kbd>E</kbd> Ver Equipo Creador & Créditos <span>👥</span>
-          </button>
-        )}
       {launchPhase === 'idle' && mode === 'walk' && position.room && !panel && !conversation && (
         <div className="interior-caption">
           {moon ? position.room : roomLabel(position.room)}{' '}

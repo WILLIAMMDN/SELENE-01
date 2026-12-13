@@ -37,7 +37,7 @@ export default function WorldFilm({
           tourIndex={0}
           travel={{ id: 'start', serial: 0 }}
           input={input}
-          paused
+          paused={world === 'moon'}
           reduced={false}
           landing={world === 'moon'}
           flyover={world !== 'moon'}
