@@ -2,6 +2,7 @@ import { lunarDoors } from './lunar/lunarInteriorNavigation'
 import type { LunarSession } from './lunar/lunarRoverControl'
 import LunarEnvironment from './lunar/LunarEnvironment'
 import LunarLanding from './lunar/LunarLanding'
+import FlyoverDirector from './FlyoverDirector'
 import MissionGuide from './MissionGuide'
 import CampusSky from './sky/CampusSky'
 import AdaptiveResolution from './performance/AdaptiveResolution'
@@ -46,7 +47,13 @@ function SceneReady({ onReady }: { onReady: () => void }) {
   return null
 }
 export default memo(function ExplorerScene(
-  props: SceneProps & { quality: 'standard' | 'light'; onReady: () => void },
+  props: SceneProps & {
+    quality: 'standard' | 'light'
+    onReady: () => void
+    graphicsOpen?: boolean
+    flyover?: boolean
+    onFlyoverComplete?: () => void
+  },
 ) {
   const world = useWorld(),
     blueprint = useBlueprint(),
@@ -63,6 +70,7 @@ export default memo(function ExplorerScene(
   return (
     <SceneBoundary onFailure={props.onReady}>
       <Canvas
+        frameloop={props.graphicsOpen ? 'demand' : 'always'}
         camera={{ position: [0, 2.7, 44.5], fov: 50, near: 0.15, far: 8000 }}
         dpr={props.quality === 'light' ? 1 : [1, 1.5]}
         shadows={props.quality === 'standard' ? 'percentage' : false}
@@ -123,6 +131,9 @@ export default memo(function ExplorerScene(
           {moon && props.landing && props.onLandingComplete && (
             <LunarLanding onComplete={props.onLandingComplete} />
           )}
+          {props.flyover && props.onFlyoverComplete && (
+            <FlyoverDirector onComplete={props.onFlyoverComplete} />
+          )}
           {!mars && !moon && props.guideSector && (
             <MissionGuide
               sector={props.guideSector}
@@ -152,7 +163,7 @@ export default memo(function ExplorerScene(
                 onComplete={props.onCinematicComplete}
               />
             )}
-          <PlayerRig {...props} lunar={lunar} />
+          <PlayerRig {...props} landing={props.landing || props.flyover} lunar={lunar} />
           <SceneReady onReady={props.onReady} />
           <AdaptiveResolution enabled={props.quality === 'standard'} />
         </Suspense>

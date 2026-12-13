@@ -17,6 +17,7 @@ import AuthorsPanel from '../ui/world/AuthorsPanel'
 import { worldLocation } from './worldLocation'
 import WorldNotebook from '../ui/world/WorldNotebook'
 import type { Panel } from '../ui/world/worldUiTypes'
+import type { TechniqueId } from '../graphics/techniques'
 import {
   useCampusMission,
   nextMissionStep,
@@ -25,17 +26,22 @@ import {
 } from '../game/campusMission'
 import { loadOperationSession, saveOperationSession } from '../game/state/operationStore'
 import { wardrobeStore } from './wardrobe'
-import { loadPendingMissionArrival, clearPendingMissionArrival } from '../game/missionArrival'
+import {
+  loadPendingMissionArrival,
+  clearPendingMissionArrival,
+  makeMissionArrival,
+  savePendingMissionArrival,
+} from '../game/missionArrival'
 import { startOperations } from '../game/missionDesign'
 import type { BoardingMotion, BoardingPhase } from '../spacecraft/boardingRoute'
-import LaunchCinematicOverlay from '../spacecraft/LaunchCinematicOverlay'
-import { loadBlueprint, useBlueprint } from '../game/state/blueprintStore'
+import { loadBlueprint } from '../game/state/blueprintStore'
 import Icon from '../ui/world/Icon'
 import CampusMap from '../ui/world/CampusMap'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import ExplorerScene, { type InputState, type PositionReport, type Travel } from './ExplorerScene'
 import { type SectorId, type ViewMode } from './worldData'
 import './world.css'
+import '../spacecraft/boardingSequence.css'
 import './notebook.css'
 import StoryDialogue from '../ui/world/StoryDialogue'
 import { ARRIVAL, stationConversation, type Conversation } from '../game/narrative/conversations'
@@ -47,12 +53,13 @@ function WorldExperience({
   onWorld,
   landing,
   onLandingComplete,
+  initialSector,
 }: {
   onWorld: (id: WorldId, withLanding?: boolean) => void
   landing: boolean
   onLandingComplete: () => void
+  initialSector?: SectorId
 }) {
-  const blueprint = useBlueprint()
   useCampusMission()
   const world = useWorld(),
     mars = world.id === 'mars',
@@ -65,6 +72,11 @@ function WorldExperience({
     [panel, setPanel] = useState<Panel>(null),
     [conversation, setConversation] = useState<Conversation | null>(null),
     [ready, setReady] = useState(false)
+  const [graphicsTechnique, setGraphicsTechnique] = useState<TechniqueId | null>(null)
+  const openGraphics = (id?: TechniqueId) => {
+    setGraphicsTechnique(id ?? null)
+    setPanel('graphics')
+  }
   const [tourIndex, setTourIndex] = useState(0),
     [tourPlaying, setTourPlaying] = useState(true),
     [miniMap, setMiniMap] = useState(false)
@@ -92,9 +104,12 @@ function WorldExperience({
   const activeGuide = guidance?.sector === next.sector ? guidance : null
   const openWardrobe = useCallback(() => setPanel('wardrobe'), [])
   const [launchPhase, setLaunchPhase] = useState<BoardingPhase>('idle')
+  useEffect(() => {
+    document.body.classList.toggle('selene-film-active', landing || launchPhase === 'flight')
+    return () => document.body.classList.remove('selene-film-active')
+  }, [landing, launchPhase])
   const boardingMotion = useRef<BoardingMotion>({ lift: 0 })
   const flightClock = useRef({ current: 0 })
-  const [flightElapsed, setFlightElapsed] = useState(0)
   const [flightFinished, setFlightFinished] = useState(false)
   const recordedFlight = useRef(false)
   const onLaunchPhase = useCallback((phase: BoardingPhase) => {
@@ -105,7 +120,7 @@ function WorldExperience({
     }
     if (phase === 'flight') {
       flightClock.current.current = 0
-      setFlightElapsed(0)
+      recordedFlight.current = false
     }
     setLaunchPhase(phase)
   }, [])
@@ -118,16 +133,25 @@ function WorldExperience({
       if (missionVerified(draft.config, draft.parts)) {
         const key = blueprintKey(draft.config, draft.parts)
         if (!loadOperationSession(key)) saveOperationSession(key, startOperations())
-        // Operations follow the lunar launch; surface maps are optional later.
-        setCampaignStage('launch')
-        setCampaign(true)
+        savePendingMissionArrival(makeMissionArrival(key, null))
+        onWorld('moon', true)
       }
     }
     setLaunchPhase('idle')
     setFlightFinished(false)
-  }, [flightFinished])
+  }, [flightFinished, onWorld])
   const [position, setPosition] = useState<PositionReport>({ x: 0, z: 37, nearby: null, fps: 0 }),
-    [travel, setTravel] = useState<Travel>({ id: 'start', serial: 0 })
+    [travel, setTravel] = useState<Travel>(() => {
+      const requested = new URLSearchParams(window.location.search).get('graphicsVisit')
+      const station = SECTORS.find(({ id }) => id === (initialSector ?? requested))
+      return { id: station?.id ?? 'start', serial: 0 }
+    })
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('graphicsVisit')) return
+    url.searchParams.delete('graphicsVisit')
+    window.history.replaceState(null, '', url)
+  }, [])
   const [quality, setQuality] = useState<'standard' | 'light'>('standard'),
     [reduced, setReduced] = useState(
       () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -420,7 +444,7 @@ function WorldExperience({
     )
   return (
     <main
-      className={`selene-world clean-world ${offworld ? 'mars-world' : 'earth-world'} ${moon ? 'moon-world' : ''} ${position.vehicle === 'driving' ? 'is-driving' : ''} ${landing ? 'is-landing' : ''}`}
+      className={`selene-world clean-world ${offworld ? 'mars-world' : 'earth-world'} ${moon ? 'moon-world' : ''} ${position.vehicle === 'driving' ? 'is-driving' : ''} ${landing ? 'is-landing' : ''} ${launchPhase === 'flight' ? 'is-cinematic' : ''}`}
     >
       <div className="world-viewport">
         <ExplorerScene
@@ -439,31 +463,20 @@ function WorldExperience({
           boardingMotion={boardingMotion}
           flightClock={flightClock}
           onLaunchPhase={onLaunchPhase}
-          onCinematicProgress={setFlightElapsed}
+          onCinematicProgress={() => undefined}
           onCinematicComplete={finishLaunch}
           onPosition={onPosition}
           onInteract={onInteract}
           quality={quality}
+          graphicsOpen={panel === 'graphics'}
           onReady={onReady}
         />
       </div>
-      {landing && (
-        <button className="lunar-landing-skip" type="button" onClick={onLandingComplete}>
-          Omitir llegada <kbd>Esc</kbd>
-        </button>
-      )}
       {!ready && (
         <div className="world-loading">
           <span className="orbit-mark">◒</span>
           <h1>Bienvenida a {world.place}.</h1>
         </div>
-      )}
-      {launchPhase === 'flight' && (
-        <LaunchCinematicOverlay
-          seconds={flightElapsed}
-          config={blueprint.config}
-          onSkip={finishLaunch}
-        />
       )}
       {arrival && !landing && (
         <div className="mission-arrival" role="region" aria-label="Escenario de entrenamiento">
@@ -711,6 +724,8 @@ function WorldExperience({
         )}
       {launchPhase === 'idle' &&
         mode === 'walk' &&
+        !offworld &&
+        !nearby &&
         !position.vehicle &&
         !panel &&
         !conversation &&
@@ -786,17 +801,6 @@ function WorldExperience({
             </button>
           </div>
         ))}
-      {launchPhase === 'idle' &&
-        mode === 'walk' &&
-        !nearby &&
-        !position.vehicle &&
-        !panel &&
-        !conversation &&
-        Math.hypot(position.x - -14, position.z - 36) < 4.8 && (
-          <button className="station-prompt" onClick={() => setPanel('authors')}>
-            <kbd>E</kbd> Ver Equipo Creador & Créditos <span>👥</span>
-          </button>
-        )}
       {launchPhase === 'idle' && mode === 'walk' && position.room && !panel && !conversation && (
         <div className="interior-caption">
           {moon ? position.room : roomLabel(position.room)}{' '}
@@ -933,13 +937,21 @@ function WorldExperience({
             setMode('walk')
             setPanel(null)
           }}
+          graphicsTechnique={graphicsTechnique}
+          onGraphics={openGraphics}
         />
       )}
     </main>
   )
 }
 
-export default function Worlds({ arrivalOnMount = false }: { arrivalOnMount?: boolean } = {}) {
+export default function Worlds({
+  arrivalOnMount = false,
+  initialSector,
+}: {
+  arrivalOnMount?: boolean
+  initialSector?: SectorId
+} = {}) {
   const [id, setId] = useState<WorldId>(
     () =>
       (['earth', 'mars', 'moon'].includes(
@@ -949,8 +961,10 @@ export default function Worlds({ arrivalOnMount = false }: { arrivalOnMount?: bo
         : 'earth') as WorldId,
   )
   const [landing, setLanding] = useState(arrivalOnMount && id === 'moon')
+  const [spawnSector, setSpawnSector] = useState(initialSector)
   const finishLanding = useCallback(() => setLanding(false), [])
   const change = (next: WorldId, withLanding = false) => {
+    setSpawnSector(undefined)
     setLanding(next === 'moon' && withLanding)
     setId(next)
     window.history.replaceState(null, '', worldLocation(window.location.href, next))
@@ -962,6 +976,7 @@ export default function Worlds({ arrivalOnMount = false }: { arrivalOnMount?: bo
         onWorld={change}
         landing={landing}
         onLandingComplete={finishLanding}
+        initialSector={spawnSector}
       />
     </WorldContext.Provider>
   )

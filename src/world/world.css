@@ -50,3 +50,7 @@
 .building-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .5rem; }
 
 @media(max-width:700px) { .vehicle-controls { bottom:175px; width:calc(100% - 130px); } .interior-caption { top:18px; left:15px; font-size:.85rem; } }
+.selene-world.is-landing > :not(.world-viewport),
+.selene-world.is-cinematic > :not(.world-viewport) { display: none !important; }
+.selene-world.is-landing .rober-controls,
+.selene-world.is-cinematic .rober-controls { display: none !important; }

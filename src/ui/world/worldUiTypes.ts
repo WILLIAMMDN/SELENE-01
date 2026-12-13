@@ -14,6 +14,7 @@ export type Panel =
   | 'scale'
   | 'settings'
   | 'authors'
+  | 'graphics'
   | SectorId
   | null
 export const OBJECTIVE_NAMES: Record<SectorId, string> = {
