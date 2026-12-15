@@ -11,6 +11,22 @@ export type TechniqueId =
   | 'collision'
   | 'performance'
 
+export type TechniqueSnippet = {
+  file: string
+  lines: string
+  language: 'ts' | 'tsx' | 'glsl'
+  code: string
+}
+
+export type GameMathSnippet = {
+  id: string
+  title: Bilingual
+  file: string
+  lines: string
+  summary: Bilingual
+  code: string
+}
+
 export type Technique = {
   id: TechniqueId
   category: Bilingual
@@ -19,6 +35,7 @@ export type Technique = {
   application: Bilingual
   deep: Bilingual
   formula?: string
+  snippet: TechniqueSnippet
   source: string[]
   reference: { label: string; url: string }
   demo:
@@ -52,6 +69,21 @@ export const TECHNIQUES: Technique[] = [
       en: 'The GLB stores vertex attributes and indices. The viewer counts positions and triangles in the loaded geometry; shared vertices may repeat across primitives.',
     },
     source: ['public/models/odyssey/cabina_mando.glb', 'src/spacecraft/OdysseyShip.tsx'],
+    snippet: {
+      file: 'src/spacecraft/OdysseyShip.tsx',
+      lines: 'L50-L68',
+      language: 'ts',
+      code: `copy.updateMatrixWorld(true)
+const edgeParts: T.BufferGeometry[] = []
+copy.traverse((child) => {
+  if (child instanceof T.Mesh && !(child instanceof T.SkinnedMesh)) {
+    const edges = new T.EdgesGeometry(child.geometry, 38)
+    edges.applyMatrix4(child.matrixWorld)
+    edgeParts.push(edges)
+  }
+})
+const merged = mergeGeometries(edgeParts)`,
+    },
     reference: {
       label: 'Khronos · glTF 2.0',
       url: 'https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html',
@@ -76,6 +108,21 @@ export const TECHNIQUES: Technique[] = [
     },
     formula: 'p′ = T · R · S · p',
     source: ['src/spacecraft/OdysseyShip.tsx', 'src/spacecraft/assembly.ts'],
+    snippet: {
+      file: 'src/graphics/math.ts',
+      lines: 'L8-L17',
+      language: 'ts',
+      code: `export function transformMatrix(transform: Transform) {
+  return new THREE.Matrix4().compose(
+    new THREE.Vector3(transform.x, transform.y, transform.z),
+    new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      THREE.MathUtils.degToRad(transform.rotation),
+    ),
+    new THREE.Vector3(transform.scale, transform.scale, transform.scale),
+  )
+}`,
+    },
     reference: {
       label: 'Three.js · Matrix transformations',
       url: 'https://threejs.org/manual/pages/matrix-transformations.html',
@@ -103,6 +150,14 @@ export const TECHNIQUES: Technique[] = [
     },
     formula: 'hₚ / H = h / (2d · tan(FOV/2))',
     source: ['src/world/ExplorerScene.tsx', 'src/spacecraft/LaunchCinematicDirector.tsx'],
+    snippet: {
+      file: 'src/graphics/math.ts',
+      lines: 'L19-L21',
+      language: 'ts',
+      code: `export function projectedHeight(height: number, distance: number, fovDegrees: number) {
+  return height / (2 * distance * Math.tan(THREE.MathUtils.degToRad(fovDegrees) / 2))
+}`,
+    },
     reference: {
       label: 'Three.js · PerspectiveCamera',
       url: 'https://threejs.org/docs/pages/PerspectiveCamera.html',
@@ -127,6 +182,20 @@ export const TECHNIQUES: Technique[] = [
     },
     formula: 'I ≈ Iₐ + I𝒹 · max(0, n · l)',
     source: ['src/world/ExplorerScene.tsx'],
+    snippet: {
+      file: 'src/world/ExplorerScene.tsx',
+      lines: 'L93-L106',
+      language: 'tsx',
+      code: `<ambientLight intensity={moon ? 0.16 : 1.25} color="#e1ebdf" />
+<directionalLight
+  position={moon ? [-116, 51, 88] : [-80, 150, 65]}
+  intensity={moon ? 3.35 : 2.1}
+  color={moon ? '#f1f4ff' : '#fff0d2'}
+  castShadow={props.quality === 'standard'}
+  shadow-mapSize={moon ? [3072, 3072] : [2048, 2048]}
+  shadow-normalBias={moon ? 0.065 : 0.025}
+/>`,
+    },
     reference: { label: 'Three.js · Lights', url: 'https://threejs.org/manual/pages/lights.html' },
     demo: 'light',
   },
@@ -147,6 +216,20 @@ export const TECHNIQUES: Technique[] = [
       en: 'The vertex shader passes position and slope; the fragment shader blends colors and draws edges by position. This is a 2D comparison of the principle, not the actual shader.',
     },
     source: ['src/world/IllustratedTerrain.tsx', 'src/world/ArtKit.tsx'],
+    snippet: {
+      file: 'src/world/IllustratedTerrain.tsx',
+      lines: 'L105-L113',
+      language: 'glsl',
+      code: `vec2 p=terrainPosition.xz;
+float mask=patches(p*.16)+terrainSlope*.9;
+float shore=length((p-vec2(-97.,10.))/vec2(18.,40.));
+float bare=max(smoothstep(.62-fwidth(mask),.62+fwidth(mask),mask),1.-smoothstep(1.04,1.18,shore));
+vec3 grassTone=grass*mix(.91,1.,step(.42,n(p*.055)));
+diffuseColor.rgb=mix(grassTone,soil,bare);
+float edge=(1.-smoothstep(.006,.006+fwidth(mask),abs(mask-.62)))*.58;
+diffuseColor.rgb=mix(diffuseColor.rgb,ink,edge);
+diffuseColor.rgb=drawRoad(p,diffuseColor.rgb,vec3(.21,.35,.34),vec3(.48,.47,.32));`,
+    },
     reference: {
       label: 'Three.js · Material',
       url: 'https://threejs.org/docs/pages/Material.html',
@@ -170,6 +253,24 @@ export const TECHNIQUES: Technique[] = [
       en: 'A clip stores keyframes for translation, rotation, or scale. The mixer interpolates between them. Bones propagate transforms to descendants.',
     },
     source: ['public/models/companions/tars_selene01.glb', 'src/robot/TarsCompanion.tsx'],
+    snippet: {
+      file: 'src/robot/TarsCompanion.tsx',
+      lines: 'L113-L140',
+      language: 'ts',
+      code: `const mixer = new T.AnimationMixer(model)
+for (const motionName of ['idle', 'walk', 'run', 'jump', 'action'] as const) {
+  const clipName = tarsClipName(animations.map((clip) => clip.name), motionName)
+  const original = animations.find((clip) => clip.name === clipName)
+  if (!original) continue
+  const clip = original.clone()
+  const action = mixer.clipAction(clip)
+  if (motionName === 'jump' || motionName === 'action') {
+    action.setLoop(T.LoopOnce, 1)
+    action.clampWhenFinished = true
+  }
+  actions[motionName] = action
+}`,
+    },
     reference: {
       label: 'Khronos · Animation',
       url: 'https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#animations',
@@ -197,6 +298,18 @@ export const TECHNIQUES: Technique[] = [
       'src/spacecraft/launchCameraShots.ts',
       'src/spacecraft/LaunchCinematicDirector.tsx',
     ],
+    snippet: {
+      file: 'src/spacecraft/launchTimeline.ts',
+      lines: 'L45-L51',
+      language: 'ts',
+      code: `const time = Math.max(0, Math.min(LAUNCH_DURATION, Number.isFinite(seconds) ? seconds : 0))
+const ascentSeconds = Math.max(0, time - LIFTOFF_AT)
+const acceleration = launcher === 'atlas' ? 1.12 : 1
+const altitudeMeters = 9 * Math.pow(ascentSeconds, 1.65) * acceleration
+const spaceBlend = Math.max(0, Math.min(1, (time - 29) / 13))
+const exhaust =
+  time < 12 || time > 38 ? 0 : Math.min(1, (time - 12) / 1.8) * (time > 35 ? 0.5 : 1)`,
+    },
     reference: {
       label: 'Three.js · MathUtils',
       url: 'https://threejs.org/docs/pages/MathUtils.html',
@@ -225,6 +338,18 @@ export const TECHNIQUES: Technique[] = [
       'src/world/worldData.ts',
       'src/world/worldConfig.tsx',
     ],
+    snippet: {
+      file: 'src/world/worldConfig.tsx',
+      lines: 'L89-L95',
+      language: 'ts',
+      code: `export function marsHeight(x: number, z: number) {
+  const terrace = 9 / (1 + Math.exp((z + 18) / 10))
+  const ridge = 8 * Math.exp(-((x + 55) ** 2 / 1300 + (z - 43) ** 2 / 800))
+  const crater = -6 * Math.exp(-((x - 82) ** 2 + (z - 31) ** 2) / 400)
+  const waves = (Math.sin(x * 0.045) * Math.cos(z * 0.036) + Math.sin(x * 0.015 + z * 0.03)) * 0.8
+  return terrace + ridge + crater + waves
+}`,
+    },
     reference: {
       label: 'Three.js · BufferGeometry',
       url: 'https://threejs.org/docs/pages/BufferGeometry.html',
@@ -248,6 +373,20 @@ export const TECHNIQUES: Technique[] = [
       en: 'The broad phase finds boxes in the current cell. The narrow phase transforms the point into the box’s local system and compares it with half extents enlarged by player radius.',
     },
     source: ['src/world/navigation/collision.ts'],
+    snippet: {
+      file: 'src/world/navigation/collision.ts',
+      lines: 'L34-L59',
+      language: 'ts',
+      code: `const dx = x - box.x, dz = z - box.z
+if (Math.abs(c * dx - s * dz) < box.hx + radius && Math.abs(s * dx + c * dz) < box.hz + radius)
+  return false
+const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.08))
+const sx = dx / steps, sz = dz / steps
+for (let i = 0; i < steps; i++) {
+  if (clear(p.x + sx, p.z)) p.x += sx
+  if (clear(p.x, p.z + sz)) p.z += sz
+}`,
+    },
     reference: { label: 'Three.js · Box3', url: 'https://threejs.org/docs/pages/Box3.html' },
     demo: 'collision',
   },
@@ -268,11 +407,126 @@ export const TECHNIQUES: Technique[] = [
       en: 'AdaptiveResolution observes frame times and adjusts pixel ratio within limits. This chart is a teaching model; it does not measure actual FPS or replace a profiler.',
     },
     source: ['src/world/performance/AdaptiveResolution.tsx', 'src/world/CampusAtmosphere.tsx'],
+    snippet: {
+      file: 'src/world/performance/frameBudget.ts',
+      lines: 'L20-L33',
+      language: 'ts',
+      code: `if (this.seconds < 3) return null
+const fps = this.frames / this.seconds
+this.seconds = 0
+this.frames = 0
+if (fps < 40) {
+  this.fastWindows = 0
+  return dpr > 1 ? Math.max(1, Math.round((dpr - 0.15) * 100) / 100) : null
+}
+this.fastWindows = fps > 58 ? this.fastWindows + 1 : 0
+if (this.fastWindows >= 3 && dpr < maximum) {
+  this.fastWindows = 0
+  return Math.min(maximum, Math.round((dpr + 0.1) * 100) / 100)
+}`,
+    },
     reference: {
       label: 'React Three Fiber · Scaling performance',
       url: 'https://r3f.docs.pmnd.rs/advanced/scaling-performance',
     },
     demo: 'performance',
+  },
+]
+
+export const GAME_MATH_SNIPPETS: GameMathSnippet[] = [
+  {
+    id: 'character-actions',
+    title: {
+      es: 'Acciones y salto parabólico del explorador',
+      en: 'Explorer actions and parabolic jump',
+    },
+    file: 'src/world/characterMotion.ts',
+    lines: 'L308-L329',
+    summary: {
+      es: 'Rota el vector WASD al ángulo de cámara (yaw), avanza con sub-pasos y resuelve caída con g = 9.81 m/s².',
+      en: 'Rotates WASD input by camera yaw, moves with collision sub-steps, and integrates jump gravity (g = 9.81 m/s²).',
+    },
+    code: `const wx = dx * Math.cos(yaw) + dz * Math.sin(yaw),
+  wz = -dx * Math.sin(yaw) + dz * Math.cos(yaw)
+moveWithCollisions(p, wx * velocity * delta, wz * velocity * delta, canWalk)
+if (state.phase === 'air') {
+  state.airY += state.verticalSpeed * delta - 0.5 * EXPLORER_MOVEMENT.gravity * delta * delta
+  state.verticalSpeed -= EXPLORER_MOVEMENT.gravity * delta
+}`,
+  },
+  {
+    id: 'lunar-physics',
+    title: {
+      es: 'Gravedad lunar (1.62 m/s²) y soporte vital EVA',
+      en: 'Lunar gravity (1.62 m/s²) and EVA life support',
+    },
+    file: 'src/world/lunar/lunarPhysics.ts',
+    lines: 'L27-L38',
+    summary: {
+      es: 'Modelo exponencial de demanda térmica/CO₂ y recarga/consumo de oxígeno y batería según sellado.',
+      en: 'Exponential cooling/CO₂ demand filter with oxygen and battery drain/recharge.',
+    },
+    code: `suit.workload += (effort - suit.workload) * (1 - Math.exp(-dt * 1.2))
+if (sealed) {
+  suit.oxygen = Math.min(1, suit.oxygen + dt / 13)
+  suit.battery = Math.min(1, suit.battery + dt / 18)
+} else {
+  suit.oxygen = Math.max(0, suit.oxygen - (dt * (1 + suit.workload * 0.65)) / LUNAR_EVA_TIME)
+}`,
+  },
+  {
+    id: 'astar-route',
+    title: {
+      es: 'Búsqueda de rutas A* en la grilla del campus',
+      en: 'A* pathfinding across the campus grid',
+    },
+    file: 'src/world/navigation/missionRoute.ts',
+    lines: 'L94-L98',
+    summary: {
+      es: 'Planifica rutas evitables con min-heap y heurística euclidiana ponderada (1.6 × distancia).',
+      en: 'Plans obstacle-free paths with a min-heap and weighted Euclidean heuristic (1.6 × distance).',
+    },
+    code: `const heuristic = (p: RoutePoint) => Math.hypot(p.x - to.x, p.z - to.z)
+open.push(start, 1.6 * heuristic(point(start)))
+let searched = 0
+while (open.size && searched++ < 20000) {
+  const id = open.pop()`,
+  },
+  {
+    id: 'camera-orbit',
+    title: {
+      es: 'Cámara cinemática orbital (11 planos)',
+      en: 'Orbital cinematic camera tracking (11 shots)',
+    },
+    file: 'src/spacecraft/launchCameraShots.ts',
+    lines: 'L183-L197',
+    summary: {
+      es: 'Calcula posición orbital en coordenadas polares (cos/sin del azimut) siguiendo el ascenso del lanzador.',
+      en: 'Computes polar camera coordinates (cos/sin azimuth) tracking vehicle altitude.',
+    },
+    code: `const azimuth = shot.azimuth + (progress - 0.5) * (shot.id === 'odyssey' ? 0.32 : 0.16)
+const dist = shot.distance * (1 + (shot.id === 'liftoff' ? progress * 0.12 : -progress * 0.045))
+const y = origin[1] + frame.altitudeMeters + relativeFocus
+position: [origin[0] + Math.cos(azimuth) * dist, y + shot.altitudeOffset, origin[2] + Math.sin(azimuth) * dist]`,
+  },
+  {
+    id: 'engineering-model',
+    title: {
+      es: 'Validación numérica de ingeniería (ODYSSEY)',
+      en: 'Engineering numeric constraints model',
+    },
+    file: 'src/game/missionDesign.ts',
+    lines: 'L136-L147',
+    summary: {
+      es: 'Pondera retorno científico según cobertura orbital y valida masa, watts, datos Gb y presupuesto (105 M).',
+      en: 'Weights scientific return by orbit reach and validates mass, watts, data Gb, and budget (105 M).',
+    },
+    code: `science: Math.round(
+  selected.reduce((s, x) => s + x.science, 0) *
+    orbit.reach *
+    (duration.days === 30 ? 0.65 : duration.days === 180 ? 1.25 : 1),
+),
+const capacity = { mass: launch.maxMass, power: 310 + (config.solarUpgrade ? 170 : 0), data: orbit.rate + (config.commUpgrade ? 14 : 0), budget: 105 }`,
   },
 ]
 

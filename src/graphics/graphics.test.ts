@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Matrix4, Vector3 } from 'three'
 import { INITIAL_TRANSFORM, projectedHeight, transformMatrix } from './math'
-import { TECHNIQUES } from './techniques'
+import { GAME_MATH_SNIPPETS, TECHNIQUES } from './techniques'
 
 describe('graphics education data', () => {
   it('keeps every explanation traceable to existing project files', () => {
@@ -13,7 +13,14 @@ describe('graphics education data', () => {
       expect(item.explore.en.length).toBeGreaterThan(20)
       expect(item.source.length).toBeGreaterThan(0)
       item.source.forEach((path) => expect(existsSync(resolve(path)), path).toBe(true))
+      expect(existsSync(resolve(item.snippet.file)), item.snippet.file).toBe(true)
+      expect(item.snippet.code.trim().length).toBeGreaterThan(20)
       expect(item.reference.url).toMatch(/^https:\/\//)
+    }
+    expect(GAME_MATH_SNIPPETS.length).toBeGreaterThan(0)
+    for (const snippet of GAME_MATH_SNIPPETS) {
+      expect(existsSync(resolve(snippet.file)), snippet.file).toBe(true)
+      expect(snippet.code.trim().length).toBeGreaterThan(20)
     }
   })
 

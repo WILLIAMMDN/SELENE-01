@@ -1,8 +1,53 @@
 import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
 import { getLanguage, subscribeLanguage } from '../i18n/language'
-import { TECHNIQUES, techniqueById, type TechniqueId } from './techniques'
+import { GAME_MATH_SNIPPETS, TECHNIQUES, techniqueById, type TechniqueId } from './techniques'
 import type { WorldId } from '../world/worldConfig'
 import './graphics.css'
+
+function CodeSnippetBox({
+  file,
+  lines,
+  language,
+  badge,
+  code,
+}: {
+  file: string
+  lines: string
+  language: 'es' | 'en'
+  badge?: string
+  code: string
+}) {
+  const [copied, setCopied] = useState(false)
+  const copy = () => {
+    navigator.clipboard?.writeText(code).catch(() => {})
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1600)
+  }
+  return (
+    <div className="graphics-code-card">
+      <div className="graphics-code-head">
+        <code>
+          {file} · {lines}
+        </code>
+        <div className="graphics-code-actions">
+          {badge && <span className="graphics-code-lang">{badge}</span>}
+          <button type="button" onClick={copy}>
+            {copied
+              ? language === 'es'
+                ? 'Copiado'
+                : 'Copied'
+              : language === 'es'
+                ? 'Copiar'
+                : 'Copy'}
+          </button>
+        </div>
+      </div>
+      <pre className="graphics-code">
+        <code>{code}</code>
+      </pre>
+    </div>
+  )
+}
 
 const GraphicsViewer = lazy(() => import('./GraphicsViewer'))
 const PaperExperiments = lazy(() => import('./PaperExperiments'))
@@ -106,6 +151,20 @@ export default function GraphicsAtlas({
             <strong>{t('En el juego:', 'In the game:')}</strong>{' '}
             {technique.application[currentLanguage]}
           </p>
+          <details className="graphics-code-drawer" open={presentation}>
+            <summary>
+              {t('Código aplicado en este proceso', 'Source code applied here')} ·{' '}
+              <code>{technique.snippet.file}</code>
+            </summary>
+            {technique.formula && <code className="graphics-formula">{technique.formula}</code>}
+            <CodeSnippetBox
+              file={technique.snippet.file}
+              lines={technique.snippet.lines}
+              language={currentLanguage}
+              badge={technique.snippet.language.toUpperCase()}
+              code={technique.snippet.code}
+            />
+          </details>
           <details>
             <summary>
               {t('Profundiza · matemáticas y código', 'Go deeper · mathematics and code')}
@@ -226,6 +285,29 @@ export default function GraphicsAtlas({
               ),
             )}
           </div>
+          <details className="graphics-code-drawer graphics-code-overview" open={presentation}>
+            <summary>
+              {t(
+                'Código matemático de acciones, física lunar, rutas A* e ingeniería',
+                'Math code for actions, lunar physics, A* routing, and engineering',
+              )}
+            </summary>
+            <div className="graphics-code-list">
+              {GAME_MATH_SNIPPETS.map((item) => (
+                <div key={item.id} className="graphics-code-group">
+                  <strong>{item.title[currentLanguage]}</strong>
+                  <p>{item.summary[currentLanguage]}</p>
+                  <CodeSnippetBox
+                    file={item.file}
+                    lines={item.lines}
+                    language={currentLanguage}
+                    badge="TS"
+                    code={item.code}
+                  />
+                </div>
+              ))}
+            </div>
+          </details>
         </>
       )}
     </div>
