@@ -1,0 +1,88 @@
+1
+00:00:00,800 --> 00:00:05,088
+Some questions cannot be answered by looking at the Moon from afar.
+
+2
+00:00:09,000 --> 00:00:17,202
+How would you investigate its poles?
+Which instrument would you take, and what would you sacrifice?
+
+3
+00:00:19,000 --> 00:00:23,778
+In SELENE-01, that decision becomes a journey.
+
+4
+00:00:27,000 --> 00:00:33,151
+At the Artemisa campus, you explore a 3D world
+and receive your mission alongside TARS.
+
+5
+00:00:37,000 --> 00:00:45,476
+The scientific question guides everything: map terrain,
+analyze minerals, or study signals that still need verification.
+
+6
+00:00:48,000 --> 00:00:53,927
+In the hangar, you build ODYSSEY,
+an uncrewed orbiter, piece by piece.
+
+7
+00:00:58,000 --> 00:01:07,168
+The camera, spectrometer, and radar provide different data.
+None can answer every question alone.
+
+8
+00:01:10,000 --> 00:01:18,776
+Every choice affects mass, power, data, and budget.
+It also shapes your orbit and launcher.
+
+9
+00:01:22,000 --> 00:01:29,053
+If a design is not viable, you must correct it.
+Learning also means trying again.
+
+10
+00:01:32,000 --> 00:01:38,927
+Then the countdown begins.
+The spacecraft leaves Earth for lunar orbit.
+
+11
+00:01:42,000 --> 00:01:50,706
+In flight, you choose when to observe, transmit, or save power.
+Your decisions have consequences.
+
+12
+00:01:54,000 --> 00:01:59,324
+The report explains what you achieved
+and the limits of the evidence.
+
+13
+00:02:04,000 --> 00:02:10,305
+In a separate field exercise, you explore
+the lunar base, rover, and EVA experience.
+
+14
+00:02:16,000 --> 00:02:21,563
+On Mars, you explore Sector Ares
+and see the terrain from another perspective.
+
+15
+00:02:26,000 --> 00:02:33,580
+Behind every scene is real geometry:
+vertices, edges, and normals that shape the models.
+
+16
+00:02:37,000 --> 00:02:44,698
+Transforms move, rotate, and scale objects.
+The camera changes how we see them.
+
+17
+00:02:47,000 --> 00:02:52,352
+TARS animation and lighting make the world
+respond and feel alive.
+
+18
+00:02:53,000 --> 00:02:59,900
+SELENE-01. Design the mission.
+Discover what you can prove.
+

@@ -1,0 +1,19 @@
+﻿CONTRASTE DE ENTREGA - SELENE-01 / ASTRO-TRAZOS
+Fecha: 13/12/2026. Grupo 04 - IIAD65.
+Referencia: Indicaciones_Proyecto_Unidad_I_Computacion_Grafica.docx y contenido de IIAD65_G04_U1.zip. La pauta es de Unidad I (2D); confirmar si la entrega final 3D tiene cambios.
+
+1. CODIGO: DISPONIBLE. ZIP de main 3d18905 con repositorio y ejecucion. CI 13/12/2026 exitosa. Pendiente probar en Lab. 05, confirmar contribuciones individuales y licencias/atribuciones.
+2. INFORME: DISPONIBLE. Word y PDF de 35 paginas, actualizado con atlas, cinematicas y 161 pruebas documentadas. Verificar portada Unidad II vs entrega final, roles, formato, referencias y resultados de rendimiento. No confundir 149 pruebas de la base con 161 de la ampliacion.
+3. MANUAL DE USUARIO: DISPONIBLE (6 paginas, rango orientativo 6-12). Incluye mundos, atlas, controles, capturas y solucion de problemas. Confirmar recorrido completo, instalacion y contacto del grupo.
+4. MANUAL TECNICO: DISPONIBLE (5 paginas, orientacion 6-12). Incluye stack, arquitectura, pipeline, algoritmos, codigo y pruebas. Completar al menos una pagina util con mediciones reales de FPS/tiempo y condiciones, si se exige. No inventar cifras.
+5. VIDEO: PENDIENTE. La pauta exige 3-5 minutos, voz o subtitulos y recorrido completo. El MP4 NASA de 30 s es solo referencia. Existe guion de 4 minutos en PDF.
+6. PRESENTACION: DISPONIBLE (10 diapositivas, rango 8-12). La pauta admite PPTX o PDF, aunque su arbol sugiere PPTX. Revisar visualmente y practicar 8-12 minutos en vivo. Version editable academica no localizada.
+7. RSU: PARCIAL. El informe tiene caracterizacion y fotos (paginas 27-28) y constancia en anexo G (pagina 35). Se informa actividad con 5 menores el 27/11/2026. Falta confirmar originales, consentimiento, lista de asistentes, fecha y firma de constancia. Consolidar PDF separado. No asumir que los registros o imagenes fueron verificados visualmente.
+8. FICHA: DISPONIBLE (1 pagina). Confirmar objetivos especificos, firma y fecha del docente antes de entregar.
+9. DECLARACION IA: DISPONIBLE (1 pagina). Confirmar herramientas y uso real por ambos integrantes.
+
+PRIORIDAD: 5 video academico, 7 dossier RSU, firma de ficha y constancia, medicion de rendimiento, prueba en laboratorio, comprobar la pauta final y actualizar portada si corresponde.
+La guia original coincide con IIAD65 y Jhamer Anderson Rojas Silva; el silabo de otro docente/codigo se conserva solo para contraste.
+Se copiaron originales sin modificar ni borrar. El ZIP de codigo se genero desde el commit local comprobado. Esta carpeta es una preentrega de revision, no un ZIP final listo para subir.
+
+14/12/2026: Se incorporo a Anderson Allcca Maucaylle en los siete archivos principales. No se asigno un rol sin confirmar. Conservar creditos originales de desarrollo y evidencia RSU sin alterar. Declaracion IA a revisar por los tres integrantes. Copias anteriores en 11_Respaldo_antes_de_edicion.

@@ -1,0 +1,35 @@
+Hay preguntas que no se responden mirando la Luna desde lejos.
+
+¿Cómo investigar sus polos? ¿Qué instrumento llevarías? ¿Y qué estarías dispuesto a sacrificar?
+
+En SELENE cero uno, esa decisión se convierte en un viaje.
+
+En el campus Artemisa recorres un mundo tridimensional y recibes tu misión junto a TARS.
+
+La pregunta científica guía todo: cartografiar, analizar minerales o estudiar señales que aún necesitan comprobarse.
+
+En el hangar construyes ODYSSEY, un orbitador no tripulado, pieza por pieza.
+
+La cámara, el espectrómetro y el radar producen datos distintos. Ninguno responde todas las preguntas por sí solo.
+
+Cada elección afecta la masa, la energía, los datos y el presupuesto. También define tu órbita y el lanzador.
+
+Si el diseño no es viable, debes corregirlo. Aprender también es volver a intentar.
+
+Entonces llega la cuenta regresiva. La nave parte de la Tierra hacia la órbita lunar.
+
+En vuelo eliges cuándo observar, cuándo transmitir y cuándo reservar batería. Tus decisiones tienen consecuencias.
+
+El informe explica lo que lograste, y también los límites de la evidencia.
+
+En un ejercicio de campo separado exploras la base lunar, el rover y la experiencia EVA.
+
+En Marte recorres el Sector Ares y contemplas el terreno desde otra perspectiva.
+
+Detrás de cada escena hay geometría real: vértices, aristas y normales que dan forma a los modelos.
+
+Las transformaciones mueven, giran y escalan los objetos. La cámara cambia la forma de mirar.
+
+La animación de TARS y la luz hacen que ese mundo responda y se sienta vivo.
+
+SELENE cero uno. Diseña la misión. Descubre qué puedes demostrar.

@@ -1,0 +1,33 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Main,Arial,42,&H00F8F8F5,&H00F8F8F5,&H78141B22,&H8C141B22,-1,0,0,0,100,100,0,0,3,12,0,2,140,140,46,1
+Style: Title,Georgia,80,&H00FFFFFF,&H00FFFFFF,&H00121820,&H00000000,-1,0,0,0,100,100,8,0,1,4,2,8,120,120,76,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.80,0:00:05.09,Main,,0,0,0,,Some questions cannot be answered by looking at the Moon from afar.
+Dialogue: 0,0:00:09.00,0:00:17.20,Main,,0,0,0,,How would you investigate its poles?\NWhich instrument would you take, and what would you sacrifice?
+Dialogue: 0,0:00:19.00,0:00:23.78,Main,,0,0,0,,In SELENE-01, that decision becomes a journey.
+Dialogue: 0,0:00:27.00,0:00:33.15,Main,,0,0,0,,At the Artemisa campus, you explore a 3D world\Nand receive your mission alongside TARS.
+Dialogue: 0,0:00:37.00,0:00:45.48,Main,,0,0,0,,The scientific question guides everything: map terrain,\Nanalyze minerals, or study signals that still need verification.
+Dialogue: 0,0:00:48.00,0:00:53.93,Main,,0,0,0,,In the hangar, you build ODYSSEY,\Nan uncrewed orbiter, piece by piece.
+Dialogue: 0,0:00:58.00,0:01:07.17,Main,,0,0,0,,The camera, spectrometer, and radar provide different data.\NNone can answer every question alone.
+Dialogue: 0,0:01:10.00,0:01:18.78,Main,,0,0,0,,Every choice affects mass, power, data, and budget.\NIt also shapes your orbit and launcher.
+Dialogue: 0,0:01:22.00,0:01:29.05,Main,,0,0,0,,If a design is not viable, you must correct it.\NLearning also means trying again.
+Dialogue: 0,0:01:32.00,0:01:38.93,Main,,0,0,0,,Then the countdown begins.\NThe spacecraft leaves Earth for lunar orbit.
+Dialogue: 0,0:01:42.00,0:01:50.71,Main,,0,0,0,,In flight, you choose when to observe, transmit, or save power.\NYour decisions have consequences.
+Dialogue: 0,0:01:54.00,0:01:59.32,Main,,0,0,0,,The report explains what you achieved\Nand the limits of the evidence.
+Dialogue: 0,0:02:04.00,0:02:10.30,Main,,0,0,0,,In a separate field exercise, you explore\Nthe lunar base, rover, and EVA experience.
+Dialogue: 0,0:02:16.00,0:02:21.56,Main,,0,0,0,,On Mars, you explore Sector Ares\Nand see the terrain from another perspective.
+Dialogue: 0,0:02:26.00,0:02:33.58,Main,,0,0,0,,Behind every scene is real geometry:\Nvertices, edges, and normals that shape the models.
+Dialogue: 0,0:02:37.00,0:02:44.70,Main,,0,0,0,,Transforms move, rotate, and scale objects.\NThe camera changes how we see them.
+Dialogue: 0,0:02:47.00,0:02:52.35,Main,,0,0,0,,TARS animation and lighting make the world\Nrespond and feel alive.
+Dialogue: 0,0:02:53.00,0:02:59.90,Main,,0,0,0,,SELENE-01. Design the mission.\NDiscover what you can prove.
+Dialogue: 1,0:00:19.00,0:00:24.80,Title,,0,0,0,,{\fad(400,500)}SELENE — 01
+Dialogue: 1,0:02:53.20,0:02:59.60,Title,,0,0,0,,{\fad(400,600)}SELENE — 01

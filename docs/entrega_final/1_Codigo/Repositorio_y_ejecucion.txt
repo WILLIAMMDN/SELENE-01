@@ -1,0 +1,5 @@
+Repositorio: https://github.com/WILLIAMMDN/SELENE-01
+Commit: 3d18905a4946bd1f326536f459b9c2d7c88d7c86
+Demo registrada: https://selene-33446.web.app
+Node.js 22.12+ (rama 22); npm ci; npm run dev
+Validacion CI 13/12/2026: https://github.com/WILLIAMMDN/SELENE-01/actions/runs/49142477758
