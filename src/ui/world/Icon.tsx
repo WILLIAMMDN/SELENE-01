@@ -38,6 +38,12 @@ export default function Icon({ name, size = 19 }: { name: string; size?: number 
         <path d="M12 3v4M1 11v5m22-5v5M8 12h1m6 0h1M9 16h6" />
       </>
     ),
+    cube: (
+      <>
+        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+        <path d="m12 12 8-4.5M12 12v9M12 12 4 7.5" />
+      </>
+    ),
   }
   return (
     <svg

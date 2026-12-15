@@ -482,7 +482,7 @@ export default function WorldNotebook({
             <h2 id="dialog-title">Muévete a tu ritmo.</h2>
             <p>
               WASD o flechas: caminar · Shift: correr · Espacio: saltar · Arrastra: mirar · Rueda:
-              acercar · E: interactuar · M: mapa · J: bitácora · Esc: menú.
+              acercar · E: interactuar · M: mapa · J: bitácora · G: gráficos 3D · Esc: menú.
             </p>
             <dl className="control-list">
               <dt>Shift</dt>

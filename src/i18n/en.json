@@ -2950,5 +2950,11 @@
   "Cargando cinemática": "Loading cinematic",
   "Cargando llegada lunar": "Loading lunar arrival",
   "Cada escena se reproduce a pantalla completa, sin interfaz. Al terminar, continúas explorando el destino. Tu progreso se conserva.": "Every scene plays full screen, without an interface. When it ends, you continue exploring the destination. Your progress is preserved.",
-  "Cargando mundo": "Loading world"
+  "Cargando mundo": "Loading world",
+  "Cómo se hizo en 3D · G": "How it's made in 3D · G",
+  "Cómo se hizo en 3D": "How it's made in 3D",
+  "Abrir ventana de gráficos 3D": "Open 3D graphics window",
+  "Cerrar ventana de gráficos 3D": "Close 3D graphics window",
+  "Atlas de gráficos 3D": "3D graphics atlas",
+  "WASD o flechas: caminar · Shift: correr · Espacio: saltar · Arrastra: mirar · Rueda: acercar · E: interactuar · M: mapa · J: bitácora · G: gráficos 3D · Esc: menú.": "WASD or arrows: walk · Shift: run · Space: jump · Drag: look · Wheel: zoom · E: interact · M: map · J: journal · G: 3D graphics · Esc: menu."
 }

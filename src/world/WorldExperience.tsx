@@ -267,6 +267,14 @@ function WorldExperience({
         e.preventDefault()
         setPanel((p) => (p === 'journal' ? null : 'journal'))
       }
+      if (e.code === 'KeyG') {
+        e.preventDefault()
+        setPanel((p) => {
+          if (p === 'graphics') return null
+          setGraphicsTechnique(null)
+          return 'graphics'
+        })
+      }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
@@ -643,6 +651,14 @@ function WorldExperience({
           >
             <Icon name="robot" size={28} />
           </button>
+          <button
+            className="paper-icon"
+            title="Cómo se hizo en 3D · G"
+            aria-label="Abrir ventana de gráficos 3D"
+            onClick={() => openGraphics()}
+          >
+            <Icon name="cube" size={27} />
+          </button>
         </nav>
       )}
       {miniMap && launchPhase === 'idle' && !panel && !conversation && !landing && (
@@ -888,9 +904,14 @@ function WorldExperience({
                 </button>
               )}
             </div>
-            <button className="controls-hint" onClick={() => setPanel('controls')}>
-              ? Controles
-            </button>
+            <div className="bottom-left-bar">
+              <button className="controls-hint" onClick={() => setPanel('controls')}>
+                ? Controles
+              </button>
+              <button className="graphics-hint" onClick={() => openGraphics()}>
+                Cómo se hizo en 3D · G
+              </button>
+            </div>
           </>
         )}
       {conversation && (

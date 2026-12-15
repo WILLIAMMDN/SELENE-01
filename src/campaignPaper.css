@@ -91,7 +91,9 @@
   color: #fffdf3;
   box-shadow: 2px 3px 0 #52656b;
 }
-.app-shell .stage-nav .demo-entry { margin-left: auto; align-self: center; white-space: nowrap; border: 1px solid #56878b; background: #e3eee9; color: #355f64; padding: 9px 12px; font-size: 12px; font-weight: 700; text-decoration: none; }
+.app-shell .stage-nav .graphics-entry { margin-left: auto; align-self: center; white-space: nowrap; border: 1.5px solid #486168; background: #edf4ef; color: #34464c; padding: 8px 12px; font: 18px 'Patrick Hand', cursive; box-shadow: 2px 2px 0 #52656b; }
+.app-shell .stage-nav .graphics-entry:hover { background: #dcebe1; }
+.app-shell .stage-nav .demo-entry { align-self: center; white-space: nowrap; border: 1px solid #56878b; background: #e3eee9; color: #355f64; padding: 9px 12px; font-size: 12px; font-weight: 700; text-decoration: none; }
 .app-shell .stage-nav .demo-entry:hover { background: #d2e5dc; }
 
 .app-shell .exploration-story,
@@ -272,3 +274,7 @@
   .app-shell .assembly-parts strong + span,
   .app-shell .select-card small { font-size: 12px; }
 }
+
+.campaign-graphics-layer { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 24px; background: #203e4640; }
+.campaign-graphics-dialog { position: relative; width: min(850px, 100%); max-height: calc(100dvh - 48px); overflow: auto; padding: 28px 30px; background: #f6f6ec; border: 2px solid #46565a; border-radius: 2px; box-shadow: 6px 7px 0 #52656b; color: #34464c; }
+.campaign-graphics-close { position: absolute; right: 14px; top: 10px; border: 0; background: none; font-size: 28px; line-height: 1; color: #5b7379; cursor: pointer; }
